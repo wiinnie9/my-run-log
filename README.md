@@ -82,7 +82,28 @@ flowchart TB
   class gallery,music,photos data
 ```
 
-What happens at each check:
+### Why so many steps for a run?
+
+No single app does the whole job: the watch only talks to its own app, and that app doesn't offer a simple way for a personal website to read runs. Each step covers a gap left by the one before it.
+
+| Step | Why it's there |
+|---|---|
+| Xiaomi watch | Records the run: time, distance, height and route |
+| Mi Fitness | The app the watch syncs to. It has no simple public way for a personal site to read runs, but it can share them with other apps |
+| Suunto app | The bridge. Mi Fitness can send runs to it, and it can send them on to Intervals.icu. No Suunto watch is needed |
+| Intervals.icu | The door this site can open. It's free, and gives each person an API key to read their own runs, including the second-by-second detail needed for pace during each song |
+| Spotify | Kept separate, because none of the running apps record what was playing. Songs are matched to a run by time |
+
+Shorter routes that were ruled out:
+
+- **Strava directly:** its API needs a paid subscription.
+- **Strava through Intervals.icu:** Intervals.icu can't pass on activities that came from Strava.
+- **Apple Health:** a website can't read it. It would need an iPhone app.
+- **Uploading each run by hand:** it works, and is still there for older runs, but it's a chore after every run.
+
+**The trade-off:** more steps means more places for a run to get stuck. After the first setup it all happens by itself, and nothing is lost if one step is slow, because the site looks back over the last three weeks at each check. If a run is missing, look for it in Mi Fitness, then Suunto, then Intervals.icu. The first one without it is where it stopped.
+
+### What happens at each check
 
 ```mermaid
 sequenceDiagram
