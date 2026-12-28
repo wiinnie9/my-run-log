@@ -30,6 +30,89 @@ Your runs, songs, password and keys are never in this code. They live in your ow
 
 5. Open the site, sign in and press **Connect Spotify**.
 
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph rec["Recording a run"]
+    direction LR
+    watch["Xiaomi watch"] --> mi["Mi Fitness"] --> suunto["Suunto app"] --> icu["Intervals.icu"]
+  end
+  phone["Spotify app"] --> spot["Spotify Web API"]
+
+  subgraph vercel["Vercel"]
+    cron["Schedule<br/>every 30 minutes"] -->|CRON_SECRET| sync["/api/sync<br/>fetch, then match by time"]
+    api["/api/data, /api/photo<br/>read and edit"]
+    auth["/api/login, /api/spotify<br/>sign in, connect Spotify"]
+    subgraph blob["Private Blob storage"]
+      direction LR
+      gallery[("gallery.json<br/>runs and their songs")]
+      music[("music.json<br/>recent plays, encrypted token")]
+      photos[("photos/")]
+    end
+    site["Web pages<br/>HTML, CSS and JavaScript"]
+  end
+
+  icu -->|"runs, API key"| sync
+  spot -->|"last 50 plays, OAuth"| sync
+  sync <--> gallery
+  sync <--> music
+  api <--> gallery
+  api -->|"reads status"| music
+  api <--> photos
+  auth -->|"saves token"| music
+
+  browser["Your browser<br/>Runs, Progress, Songs"]
+  site --> browser
+  browser <-->|"signed cookie"| api
+  browser -->|"password"| auth
+  browser -->|"Check for new runs"| sync
+  cdn["Spotify image server"] -->|"album covers"| browser
+
+  repo["GitHub, main branch"] -->|"each push deploys"| vercel
+
+  classDef out fill:#ffe3bd,stroke:#b9762b,color:#2c1f1a
+  classDef fn fill:#cfe8ea,stroke:#2f7480,color:#0b2027
+  classDef data fill:#f6d3cb,stroke:#b0523f,color:#2c1f1a
+  style rec fill:none,stroke:#8a9a9e
+  style vercel fill:none,stroke:#8a9a9e
+  style blob fill:none,stroke:#8a9a9e,stroke-dasharray:4
+  class watch,mi,suunto,icu,phone,spot,cdn,repo out
+  class cron,sync,api,auth,site,browser fn
+  class gallery,music,photos data
+```
+
+What happens at each check:
+
+```mermaid
+sequenceDiagram
+  participant C as Schedule
+  participant S as /api/sync
+  participant P as Spotify
+  participant I as Intervals.icu
+  participant B as Private storage
+  C->>S: Every 30 minutes, with CRON_SECRET
+  S->>P: Swap the saved token for a short-lived one
+  S->>P: Get the last 50 plays
+  S->>B: Add new plays to music.json (kept 60 days)
+  S->>I: List recent activities
+  loop Each new run, up to 20
+    S->>I: Get time, distance, height and route
+  end
+  S->>B: Add runs to gallery.json (route shape only)
+  S->>S: Match plays to each run's start and end
+  S->>B: Save the songs on each run
+```
+
+If Spotify fails, runs still arrive. If two saves collide, the later one starts again from the newest copy instead of overwriting it.
+
+| Folder | What's in it |
+|---|---|
+| `api/` | The addresses the browser and the schedule call |
+| `lib/` | Sign-in and encryption, storage, the sync, run details and song matching |
+| `public/` | The pages: `app.js` is the gallery, `covers.js` the hanging playlist, `gallery.js` the Songs tab, `bridge.js` links them to the API |
+| `test/` | Tests that use stand-ins for Spotify, Intervals.icu and storage |
+
 ## How it works
 
 - `vercel.json` runs `/api/sync` every 30 minutes. It saves your latest Spotify plays, adds new runs and matches the two.
