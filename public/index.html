@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My run log</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;600&family=Caveat:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b2027;--ink:#f1f7f5;--soft:#a3bfc0;--line:#25434b;--field:#133038;--brick:#ff7d57;--deep:#103039;--vest:#ffc877;--night:#0b2027}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Gabarito,Figtree,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+p{margin:0}.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:12px}
+button,.btn{min-height:46px;padding:9px 20px;border:1px solid var(--line);border-radius:99px;background:none;transition:background .2s,transform .2s;cursor:pointer;font-weight:600;color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{background:#ffffff1a}.go,.go:hover{background:var(--vest);color:var(--night);border-color:var(--vest)}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);background:var(--field)}
+:focus-visible{outline:3px solid var(--vest);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:linear-gradient(#0a2530,#1b5160 42%,#b9786f 76%,#ffb984 96%);padding-bottom:clamp(120px,15vw,190px)!important}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(16px,4vw,56px);align-items:end}
+h1{font-size:clamp(38px,5.6vw,60px);text-wrap:balance}header p{margin:14px 0 22px;max-width:34ch;font-size:17px}
+header a{color:var(--vest)}summary{cursor:pointer;min-height:32px;font-weight:600}header .row button:not(.go){background:#0b2027b3;border-color:#ffffff40}
+.txt{position:relative;z-index:3;align-self:center}
+#land,#stars{position:absolute;left:0;width:100%;z-index:1;pointer-events:none}#land{bottom:-1px;height:clamp(150px,21vw,290px)}#stars{top:0;height:55%;z-index:-1}
+.track{position:relative;z-index:0;margin-bottom:clamp(-70px,-5vw,-30px)}.track svg{display:block;width:100%;overflow:visible}
+.infield{position:absolute;inset:auto 0 25%;z-index:2;text-align:center;pointer-events:none;color:#5a1f12}
+.infield .num{font-size:clamp(30px,4.6vw,56px)}
+.lane{fill:none;stroke:#fff;stroke-opacity:.22;stroke-width:2}.run{fill:none;stroke:#ffe9d2;stroke-width:7;stroke-linecap:round;cursor:pointer;transition:stroke-width .2s}.run.new{stroke:var(--vest)}
+.run:hover,.run:focus-visible{stroke-width:11;outline:0}
+header .cap{position:absolute;z-index:3;right:max(5vw,16px);bottom:14px;margin:0;font-size:14px;text-align:right;max-width:none}
+@media(max-width:680px){header .in{grid-template-columns:minmax(0,1fr)}header .cap{left:16px;text-align:center}}@media(max-width:960px){#road{display:none}}
+</style>
+<header class="band">
+<svg id="stars" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><g fill="#fff"><circle cx="90" cy="60" r="1.6"/><circle cx="210" cy="24" r="1.1"/><circle cx="330" cy="90" r="1.3"/><circle cx="470" cy="38" r="1.8"/><circle cx="590" cy="82" r="1.1"/><circle cx="700" cy="22" r="1.5"/><circle cx="845" cy="66" r="1.2"/><circle cx="960" cy="30" r="1.8"/><circle cx="1070" cy="96" r="1.2"/><circle cx="1150" cy="44" r="1.5"/></g></svg>
+<div class="in">
+ <div class="txt"><h1>My run log</h1><p>Every run, kept with the songs that carried it.</p><div class="row"><button class="go" id="syncnow">Check for new runs</button></div><p id="state" role="status" style="font-size:15px;margin:14px 0"></p></div>
+ <div class="track"><svg id="track" viewBox="0 0 640 330" role="group" aria-label="Latest runs drawn as arcs over the sun"></svg><div class="infield"><div class="num" id="total">0 km</div><div id="count">No runs yet</div></div></div>
+</div>
+<svg id="land" viewBox="0 0 1200 290" preserveAspectRatio="none" aria-hidden="true"><path d="M0 128C90 84 170 92 260 120S430 60 540 96s170 46 270 10 200-60 390 6v178H0Z" fill="#c4745f"/><path d="M0 170c120-52 220-34 330-6s210 22 330-18 260-44 340-14 130 26 200 10v148H0Z" fill="#7c4a50"/><path d="M0 206c150-30 270 6 420 6s280-46 430-40 230 40 350 18v100H0Z" fill="#234852"/><path d="M0 240c200-34 380 18 600 6s400-42 600-14v58H0Z" fill="#0b2027"/><path id="road" d="M330 290c60-22 190-26 210-42s-70-18-50-32 90-10 120-22c-20 14-70 16-78 24s80 14 66 34-90 24-128 38Z" fill="#ffc877" opacity=".8"/></svg>
+<p class="cap">Each arc is one of your last seven runs. Longer arc, longer run.</p>
+</header>
+
+<style>
+nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:24px}
+nav a{padding:9px 4px;margin-right:14px;color:var(--soft);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}nav a[aria-current]{color:inherit;border-color:var(--vest)}
+nav input{flex:1 1 180px;width:auto}nav select{width:auto;flex:0 1 auto}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:34px 24px}
+.card,.card:hover{display:block;text-align:left;padding:0;border:0;border-radius:0;font-weight:400;width:100%;align-self:start;background:none}
+.cover{aspect-ratio:1;width:100%;display:block;object-fit:cover;background:var(--deep);border-radius:18px;transition:transform .3s,box-shadow .3s}
+.card:hover .cover{transform:translateY(-5px);box-shadow:0 18px 34px #0007}
+.card h3{font-size:24px;margin-top:14px;overflow-wrap:anywhere}.meta{color:var(--soft);font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0;font-size:20px}.mix{font-size:15px;border-top:1px solid var(--line);padding-top:9px;display:block;overflow-wrap:anywhere}
+.lead{grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,4vw,44px);align-items:center}.lead .cover{aspect-ratio:1.55}.lead h3{font-size:clamp(30px,4vw,46px);margin:4px 0}.lead .stats{font-size:clamp(22px,2.6vw,30px);margin:14px 0}
+@media(min-width:621px){#grid.demo{grid-template-columns:repeat(2,minmax(0,1fr))}#grid.demo .cover{aspect-ratio:1.55}}
+@media(max-width:620px){.lead{grid-template-columns:minmax(0,1fr);gap:0}.lead h3{margin-top:14px}}
+.empty{padding:48px 0;max-width:56ch}.empty h2{font-size:36px;margin-bottom:10px}
+.song{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 8.5em;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.bar{height:12px;border-radius:9px;background:linear-gradient(90deg,var(--brick),var(--vest))}.song .r{text-align:right;font-size:14px}
+@media(max-width:560px){.song{grid-template-columns:minmax(0,1fr) 7.5em}.song .bar{grid-column:1/-1;grid-row:2}}
+</style>
+<main class="band"><div class="in">
+ <nav><a href="#runs" id="n-runs">Runs</a><a href="#progress" id="n-progress">Progress</a><a href="#songs" id="n-songs">Songs</a>
+  <input id="q" type="search" placeholder="Search runs, places, songs" aria-label="Search runs, places and songs">
+  <select id="kind" aria-label="Type of run"><option value="">All types</option></select>
+  <select id="sort" aria-label="Sort runs"><option value="date">Newest</option><option value="km">Longest</option><option value="pace">Fastest pace</option></select></nav>
+ <p id="status" role="status">Loading your runs…</p>
+ <div id="grid"></div><button id="more" hidden style="margin-top:28px">Show more</button><div id="songs" hidden></div>
+<style>
+#progress h2{font-size:34px;margin:36px 0 6px}#progress h2:first-child{margin-top:0}
+#best{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin-top:14px}#best .num{font-size:42px}
+#goalbar{height:22px;border-radius:99px;overflow:hidden;background:var(--field);border:1px solid var(--line);margin:12px 0}#goalbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brick),var(--vest));max-width:100%}
+#pace{display:block;width:100%;height:280px;margin-top:10px}#pace text{fill:var(--soft);font-size:13px}
+</style>
+<div id="progress" hidden>
+ <h2 id="p-goal"></h2><p class="meta" id="p-comp"></p><div id="goalbar"><i></i></div>
+ <label class="row" id="goal-l" hidden>Weekly goal in km<input id="goal" inputmode="decimal" style="width:7em;margin:0"></label>
+ <h2 id="p-pace"></h2><p class="meta">Each dot is a run and higher is faster. The line averages five runs at a time.</p><svg id="pace" role="img" aria-label="Pace per kilometre over time"></svg>
+ <h2>Bests so far</h2><div id="best"></div>
+</div>
+</div></main>
+
+<style>
+#weeks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(4px,1vw,14px);align-items:end;margin-top:22px}
+.wk{display:flex;flex-direction:column;justify-content:flex-end;height:170px;text-align:center;font-size:13px}.wk i{background:var(--brick);border-radius:7px 7px 2px 2px;display:block;margin:4px 0}.wk:last-child i{background:var(--vest)}
+footer{background:var(--deep);color:#fff}footer h2{font-size:34px}footer button{border-color:#ffffff80}footer .row{margin-top:20px}
+@media(max-width:560px){.wk:nth-child(even) span{visibility:hidden}}
+</style>
+<footer class="band"><div class="in"><h2 id="wkhead">Last 12 weeks</h2><p>Kilometres per week, by the Monday it started.</p><div id="weeks"></div><details style="margin-top:28px"><summary>Bring in older runs</summary><p style="max-width:60ch;margin-top:8px">Only for runs from before you connected Suunto and Spotify. New ones arrive by themselves.</p><div class="row" style="margin-top:12px"><button id="add" hidden>Type in a run</button><button id="bulk" hidden>Upload GPX files</button><input type="file" id="bulkf" accept=".gpx" multiple hidden><button id="hist" hidden>Match Spotify songs</button><input type="file" id="histf" accept=".json" multiple hidden></div></details><div class="row"><button id="csv" hidden>Download as CSV</button><button id="out">Sign out</button></div></div></footer>
+
+<style>
+dialog{width:min(680px,calc(100vw - 24px));max-height:92dvh;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,36px);background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#04101499}dialog h2{font-size:36px;margin-bottom:14px;overflow-wrap:anywhere}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}form>*{grid-column:1/-1}form>.h{grid-column:auto}
+label{font-weight:600;font-size:15px}label small,.hint{font-weight:400;color:var(--soft);font-size:14px}label input,label select,label textarea{margin-top:4px;font-weight:400;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.err{color:#ffb3a3;font-weight:600}
+#view{width:min(1040px,calc(100vw - 24px))}
+#view .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,44px);margin-top:20px}@media(max-width:720px){#view .two{grid-template-columns:minmax(0,1fr)}}
+#view .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:clamp(16px,3vw,32px);align-items:center}#view h3{font-size:28px;margin-bottom:8px}@media(max-width:600px){#view .top{grid-template-columns:minmax(0,1fr)}#view .top .cover{aspect-ratio:2}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(116px,28%),1fr));gap:12px 18px;margin-top:14px}.tiles .num{font-size:34px;white-space:nowrap}
+.split,.play{display:grid;gap:10px;align-items:center;padding:5px 0}.split{grid-template-columns:3.4em minmax(0,1fr) 3.2em}.split i{height:14px;border-radius:9px;background:var(--brick);display:block}.split.f i{background:var(--vest)}
+.play{grid-template-columns:1.6em minmax(0,1fr) auto;border-bottom:1px solid var(--line);padding:9px 0;overflow-wrap:anywhere}.play .r{text-align:right;font-size:14px}
+#rp{width:100%;height:190px;display:block}#rp text{fill:var(--soft);font-size:13px}#view ol{padding-left:1.6em;overflow-wrap:anywhere}#view section{margin:16px 0;overflow-wrap:anywhere;white-space:pre-line}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50%;background:#f1f7f5;color:#0b2027;padding:8px 8px 8px 18px;border-radius:99px;display:flex;gap:14px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+</style>
+<dialog id="edit" aria-labelledby="edit-h"><h2 id="edit-h">Add a run</h2><form id="f" novalidate>
+ <label>Fill in from a GPX file <small>Optional. Export one from Strava, Garmin or similar. Only the route's shape is kept, not its location.</small><input type="file" id="gpx" accept=".gpx"></label>
+ <label>Name<input id="title" maxlength="120" placeholder="Sunday long run"></label>
+ <label class="h">Date<input id="date" type="date"></label><label class="h">Type<select id="type"></select></label>
+ <label class="h">Distance in km<input id="km" inputmode="decimal" placeholder="5.2"></label><label class="h">Time<input id="time" placeholder="28:30 or 1:05:00"></label>
+ <label class="h">Where<input id="place" maxlength="120"></label><label class="h">How it felt<select id="feel"><option value=""></option><option>Great</option><option>Good</option><option>Okay</option><option>Tough</option></select></label>
+ <label>Playlist name<input id="mix" maxlength="160"></label>
+ <label>Playlist link <small>Spotify, Apple Music, YouTube, anything</small><input id="link" type="url" placeholder="https://"></label>
+ <label>Songs <small>One per line, such as Song - Artist</small><textarea id="tracks" rows="5"></textarea></label>
+ <label>Notes<textarea id="note" rows="2"></textarea></label>
+ <label id="photo-l">Photo <small id="photo-s">Optional. Without one, the cover is drawn from the run.</small><input type="file" id="photo" accept="image/*"></label>
+ <label id="drop-l" style="display:flex;gap:10px;align-items:center" hidden><input type="checkbox" id="drop" style="width:22px;min-height:22px;margin:0">Remove the current photo</label>
+ <p class="err" id="err" role="alert"></p><div class="row"><button class="go" id="save">Save run</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
+<dialog id="view"></dialog>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+
+<script src="/bridge.js"></script>
+<script src="/app.js"></script>
+</body></html>
