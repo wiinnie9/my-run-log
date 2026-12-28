@@ -39,3 +39,7 @@ Your runs, songs, password and keys are never in this code. They live in your ow
 - If you change `CRON_SECRET`, connect Spotify again.
 
 Run the tests with `npm install && npm test`. MIT licence.
+
+## Making changes
+
+Connect this repository to your Vercel project under **Settings > Git**. Every push to `main` then updates the site by itself.
