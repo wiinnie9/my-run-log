@@ -37,3 +37,10 @@ test('covers are added to plays saved without them', async () => {
   const f = files.get('music.json'), m = JSON.parse(f.body); for (const p of m.plays) { delete p.c; delete p.u; } files.set('music.json', { body: JSON.stringify(m), etag: f.etag });
   await H.sync(rq('sync', body({}))); assert.ok(JSON.parse(files.get('music.json').body).plays.every(p => p.c));
 });
+
+test('a check that adds nothing says what was left out and why', async () => {
+  const { seen } = await import('../lib/sync.js'), id = a => 'runs/i' + a.id, A = (i, type, distance, day) => ({ id: i, type, distance, start_date_local: day + 'T07:00:00' });
+  const n = seen([A(1, 'Run', 3000, '2026-12-28'), A(2, 'Walk', 1010, '2026-12-31'), A(3, 'Run', 0, '2026-12-30'), A(4, 'Run', 1500, '2026-12-29')], { 'runs/i1': {} }, ['runs/i4'], id);
+  assert.match(n, /Newest in Intervals.icu: 2026-12-31, 1.01 km, marked Walk/); assert.match(n, /aren't marked as runs: 2026-12-31/); assert.match(n, /no distance or start time: 2026-12-30/); assert.match(n, /by hand: 2026-12-29/);
+  assert.equal(seen([], {}, [], id), null);
+});
