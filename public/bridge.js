@@ -11,15 +11,29 @@
   let failed, last = '';
   const pull = async () => { try { const j = await api('/api/data'); status = j.status; const s = JSON.stringify(j.docs); tell(); if (s === last && ready) return; last = s; docs.clear(); for (const [k, d] of Object.entries(j.docs)) docs.set(k, d); ready = true; emit(); } catch (e) { if (!ready) failed?.(e); } };
   const say = (t, link) => { const e = document.getElementById('state'); e.textContent = t + ' '; if (link) { const a = document.createElement('a'); a.href = '/api/spotify'; a.textContent = link; e.append(a); } };
-  const tell = () => { if (status.missing?.length) say('Setup isn’t finished. Add these in Vercel, then redeploy: ' + status.missing.join(', ') + '.'); else if (!status.spotify) say('New runs arrive by themselves.', 'Connect Spotify for the songs'); else if (status.error) say(status.error, 'Reconnect Spotify'); else say('New runs and songs arrive by themselves, usually within half an hour of syncing your watch.'); };
+  const tell = () => { if (status.missing?.length) say('Setup isn’t finished. Add these in Vercel, then redeploy: ' + status.missing.join(', ') + '.'); else if (!status.spotify) say('New runs arrive by themselves.', 'Connect Spotify for the songs'); else if (status.error) say(status.error, 'Reconnect Spotify'); else say('New runs and songs arrive by themselves, and the page checks each time you open it.'); };
   const assets = { upload: b => api('/api/photo', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: b }), delete: id => api('/api/photo?id=' + id, { method: 'DELETE' }) };
   const downloads = { async save({ filename, data }) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); } };
   window.savedRuns = () => docs;
   for (const src of ['/covers.js', '/gallery.js']) document.head.append(Object.assign(document.createElement('script'), { src }));
   window.claude = { use: async n => ({ db, assets, downloads, user: { canEdit: async () => true } })[n] || null };
   const b = document.getElementById('syncnow');
-  b.onclick = async () => { b.disabled = true; b.textContent = 'Checking…'; try { const r = await api('/api/sync', { method: 'POST' }); await pull(); say([r.added ? `Added ${r.added} run${r.added > 1 ? 's' : ''}.` : 'No new runs.', r.matched ? `Songs matched for ${r.matched}.` : '', r.more ? `${r.more} more to come, press again.` : '', ...r.notes].filter(Boolean).join(' '), status.spotify ? '' : 'Connect Spotify'); } catch { say('Couldn’t check just now. Try again in a minute.'); } b.disabled = false; b.textContent = 'Check for new runs'; };
+  const clock = () => new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  // Looks for new runs when the page opens, when you come back to it and every five minutes while it stays open.
+  let busy = false, at = 0;
+  const check = async byHand => {
+    if (busy || (!byHand && (document.hidden || Date.now() - at < 12e4 || status.missing?.length))) return;
+    busy = true; at = Date.now(); b.disabled = true; b.textContent = 'Checking…';
+    try {
+      const r = await api('/api/sync', { method: 'POST' }); await pull();
+      if (byHand || r.added) say([r.added ? `Added ${r.added} run${r.added > 1 ? 's' : ''}.` : 'No new runs.', r.matched ? `Songs matched for ${r.matched}.` : '', r.more ? `${r.more} more to come, press again.` : '', ...r.notes].filter(Boolean).join(' '), status.spotify ? '' : 'Connect Spotify');
+      else if (status.spotify && !status.error) say(`Up to date with Intervals.icu at ${clock()}. ${r.notes.join(' ')}`.trim());
+    } catch { if (byHand) say('Couldn’t check just now. Try again in a minute.'); }
+    busy = false; b.disabled = false; b.textContent = 'Check for new runs';
+  };
+  b.onclick = () => check(true);
   document.getElementById('out').onclick = async () => { await fetch('/api/login', { method: 'DELETE' }); location.replace('/login.html'); };
-  pull(); addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
+  const fresh = async () => { if (document.hidden) return; await pull(); if (ready) check(); };
+  fresh(); addEventListener('visibilitychange', fresh); setInterval(fresh, 3e5);
   const q = new URLSearchParams(location.search).get('spotify'); if (q) { history.replaceState(null, '', '/' + location.hash); if (q === 'no') setTimeout(() => say('Spotify wasn’t connected.', 'Try again'), 1500); }
 }

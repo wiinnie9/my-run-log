@@ -136,7 +136,7 @@ If Spotify fails, runs still arrive. If two saves collide, the later one starts 
 
 ## How it works
 
-- `vercel.json` runs `/api/sync` every 30 minutes. It saves your latest Spotify plays, adds new runs and matches the two.
+- The page checks for new runs each time you open it or come back to it, and every 5 minutes while it's open. With the page closed, `vercel.json` runs `/api/sync` every 30 minutes. It saves your latest Spotify plays, adds new runs and matches the two.
 - Spotify only gives the last 50 plays, so songs are matched from the day you connect it.
 - Only the drawn shape of a route is stored, not its coordinates.
 - A run you delete stays deleted. Songs you edit by hand are not replaced.
